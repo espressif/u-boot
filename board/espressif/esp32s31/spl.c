@@ -60,16 +60,16 @@ void spl_board_init(void)
 {
 	puts("ESP32-S31 SPL active\n");
 
-	/* Map the flash into the XIP window so SPL can read the FIT and, later,
-	 * u-boot's booti bootcmd can reach the kernel Image (0x40400000) and dtb
-	 * (0x40200000). Base flash 0x100000 -> vaddr 0x40000000; map 16 MB so
-	 * the whole u-boot.itb + kernel-slot span is visible.
+	/* Map flash into the XIP window so SPL can load the U-Boot FIT and
+	 * U-Boot can access the legacy DTB at 0x40200000 and the FIT or raw
+	 * kernel payload at 0x40400000. Base flash 0x100000 -> vaddr
+	 * 0x40000000; map 16 MB to cover all boot image slots.
 	 */
 	s31_spl_cache_mmu_init();
 	s31_spl_flash_map(0x40000000, 0x100000, 0x1000000);
 	s31_spl_pma_psram_rwx();
-	/* Upgrade the flash read path to QIO now that it's mapped, so the FIT
-	 * load (and later the XIP kernel) fetch at ~2x. First-stage bring-up:
+	/* Upgrade the mapped flash read path to QIO so FIT copies and legacy
+	 * XIP kernel fetches run at ~2x. First-stage bring-up:
 	 * safe here because the SPL runs from uncached HP-RAM.
 	 */
 	s31_spl_flash_reconfig_qio();
