@@ -15,6 +15,7 @@ config SYS_CONFIG_NAME
 config BOARD_SPECIFIC_OPTIONS
 	def_bool y
 	select GENERIC_RISCV
+	select OF_BOARD_SETUP
 	select SUPPORT_SPL
 
 endif
