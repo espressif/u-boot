@@ -30,9 +30,9 @@
 	"bootargssd=earlycon=sbi console=ttyS0 " \
 		"root=/dev/mmcblk0p2 rootfstype=ext4 rootwait rw " \
 		"swiotlb=128\0" \
-	"fitboot=setenv bootargs ${bootargsnor}; " \
+	"fitboot=setenv bootargs_default ${bootargsnor}; " \
 		"bootm ${kernel_addr}#conf-1\0" \
-	"xipboot=setenv bootargs ${bootargsxip}; " \
+	"xipboot=setenv bootargs_default ${bootargsxip}; " \
 		"booti ${kernel_addr} - ${fdt_addr}\0" \
 	"norboot=if iminfo ${kernel_addr}; then run fitboot; " \
 		"else run xipboot; fi\0"

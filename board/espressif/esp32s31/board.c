@@ -5,8 +5,10 @@
  * Copyright (C) 2026, Espressif Systems (Shanghai) CO LTD
  */
 
-#include <init.h>
+#include <env.h>
 #include <errno.h>
+#include <fdt_support.h>
+#include <init.h>
 #include <stdio.h>
 #include <linux/libfdt.h>
 #include <asm/global_data.h>
@@ -41,4 +43,25 @@ int board_late_init(void)
 	puts("ESP32-S31 U-Boot active\n");
 
 	return 0;
+}
+
+/* Populate bootargs_default only when neither env bootargs nor the DTB set it. */
+int ft_board_setup(void *blob, struct bd_info *bd)
+{
+	int node = fdt_path_offset(blob, "/chosen");
+	const char *prop, *fallback;
+	int len;
+
+	if (node < 0)
+		return 0;
+
+	prop = fdt_getprop(blob, node, "bootargs", &len);
+	if (prop && len > 1 && prop[0] != '\0')
+		return 0;
+
+	fallback = env_get("bootargs_default");
+	if (!fallback || !*fallback)
+		return 0;
+
+	return fdt_setprop_string(blob, node, "bootargs", fallback);
 }
